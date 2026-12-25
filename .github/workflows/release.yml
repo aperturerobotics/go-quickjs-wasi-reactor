@@ -23,14 +23,9 @@ jobs:
         run: |
           TAG="${GITHUB_REF#refs/tags/}"
 
-          # Parse version and download URL from version.go
-          QJS_VERSION=$(grep 'Version = ' version.go | sed 's/.*"\(.*\)"/\1/')
-          DOWNLOAD_URL=$(grep 'DownloadURL = ' version.go | sed 's/.*"\(.*\)"/\1/')
-
-          # Derive upstream release URL from download URL
-          # https://github.com/quickjs-ng/quickjs/releases/download/v0.12.1/file.wasm
-          #   -> https://github.com/quickjs-ng/quickjs/releases/tag/v0.12.1
-          QJS_RELEASE_URL=$(echo "$DOWNLOAD_URL" | sed 's|/releases/download/\([^/]*\)/.*|/releases/tag/\1|')
+          # Parse the version and source tree from version.go
+          QJS_VERSION=$(sed -n 's/^\tVersion = "\(.*\)"$/\1/p' version.go)
+          QJS_SOURCE_URL=$(sed -n 's/^\tSourceURL = "\(.*\)"$/\1/p' version.go)
 
           # Find the previous tag
           PREV_TAG=$(git tag --sort=-v:refname | grep -v "^${TAG}$" | head -n1)
@@ -50,9 +45,9 @@ jobs:
 
           ${CHANGES}
 
-          ## QuickJS Release
+          ## QuickJS Source
 
-          ${QJS_RELEASE_URL}
+          ${QJS_SOURCE_URL}, with the patches in patches/ applied
           EOF
 
       - name: Create release

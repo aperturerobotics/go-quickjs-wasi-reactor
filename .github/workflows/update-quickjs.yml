@@ -27,7 +27,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          CURRENT=$(grep 'Version = ' version.go | sed 's/.*"\(.*\)"/\1/')
+          CURRENT=$(sed -n 's/^\tVersion = "\(.*\)"$/\1/p' version.go)
           LATEST=$(gh release view --repo quickjs-ng/quickjs --json tagName --jq '.tagName')
           echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
           echo "latest=$LATEST" >> "$GITHUB_OUTPUT"

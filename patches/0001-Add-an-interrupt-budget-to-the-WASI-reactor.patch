@@ -30,7 +30,7 @@ index 91d74eb..cbb54e0 100644
 + * operations, the same on every host. */
 +static int64_t interrupt_budget = -1;
 +
-+static int interrupt_budget_handler(JSRuntime *rt, void *opaque)
++static int interrupt_budget_handler(JSContext *ctx, void *opaque)
 +{
 +    if (interrupt_budget < 0)
 +        return 0;
